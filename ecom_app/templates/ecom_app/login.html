@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — ShopNest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #080c14;
+            --card: #0f1623;
+            --border: rgba(255,255,255,0.07);
+            --accent: #f97316;
+            --accent-glow: rgba(249,115,22,0.2);
+            --text: #f1f5f9;
+            --muted: #64748b;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+        /* Left decorative panel */
+        .auth-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #0a1628 0%, #0f1e3a 50%, #0d1526 100%);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-panel::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(249,115,22,0.08) 0%, transparent 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .grid-bg {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .panel-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.8rem; font-weight: 800;
+            letter-spacing: -1px;
+            position: relative; z-index: 1;
+        }
+        .panel-logo span { color: var(--accent); }
+        .panel-tagline {
+            font-size: 1rem; color: rgba(255,255,255,0.45);
+            margin-top: 10px;
+            position: relative; z-index: 1;
+        }
+        .panel-features {
+            margin-top: 56px;
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; gap: 16px;
+        }
+        .feature-item {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        .feature-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            background: var(--accent-glow);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--accent); font-size: 0.9rem; flex-shrink: 0;
+        }
+        .feature-text { font-size: 0.875rem; color: rgba(255,255,255,0.6); }
+        .feature-text strong { color: rgba(255,255,255,0.85); display: block; }
+
+        /* Right form panel */
+        .auth-form-wrapper {
+            width: 480px; flex-shrink: 0;
+            background: var(--card);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 56px 48px;
+            border-left: 1px solid var(--border);
+        }
+        .form-header { width: 100%; margin-bottom: 36px; }
+        .form-header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.75rem; font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .form-header p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+        .form-group { width: 100%; margin-bottom: 18px; }
+        .form-label {
+            display: block;
+            font-size: 0.75rem; font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+        .input-wrap { position: relative; }
+        .input-wrap i {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted); font-size: 0.9rem;
+        }
+        .form-input {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 14px 12px 40px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: rgba(249,115,22,0.03);
+        }
+        .form-input::placeholder { color: rgba(255,255,255,0.2); }
+        .btn-login {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: none; cursor: pointer;
+            font-family: 'Syne', sans-serif;
+            letter-spacing: 0.3px;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        .btn-login:hover {
+            background: #ea6c0a;
+            box-shadow: 0 8px 30px rgba(249,115,22,0.3);
+            transform: translateY(-1px);
+        }
+        .btn-login:active { transform: translateY(0); }
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            width: 100%; margin: 24px 0;
+        }
+        .divider-line { flex: 1; height: 1px; background: var(--border); }
+        .divider-text { font-size: 0.78rem; color: var(--muted); }
+        .register-link {
+            text-align: center;
+            font-size: 0.875rem; color: var(--muted);
+        }
+        .register-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .register-link a:hover { text-decoration: underline; }
+        .error-msg {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.2);
+            color: #f87171;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            margin-bottom: 18px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .role-tabs {
+            display: flex; gap: 8px;
+            width: 100%; margin-bottom: 28px;
+        }
+        .role-tab {
+            flex: 1; padding: 10px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.83rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .role-tab.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border-color: rgba(249,115,22,0.3);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .auth-form-wrapper { animation: slideIn 0.4s ease; }
+
+        @media (max-width: 900px) {
+            .auth-panel { display: none; }
+            .auth-form-wrapper { width: 100%; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Left Panel -->
+<div class="auth-panel">
+    <div class="grid-bg"></div>
+    <div class="panel-logo">Shop<span>Nest</span></div>
+    <div class="panel-tagline">Your Complete E-Commerce Management Platform</div>
+    <div class="panel-features">
+        <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="feature-text">
+                <strong>Role-Based Access</strong>
+                Separate admin and user dashboards
+            </div>
+        </div>
+        <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-users-cog"></i></div>
+            <div class="feature-text">
+                <strong>User Management</strong>
+                Activate, deactivate, and manage users
+            </div>
+        </div>
+        <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="feature-text">
+                <strong>Real-time Analytics</strong>
+                Monitor registrations and activity
+            </div>
+        </div>
+        <div class="feature-item">
+            <div class="feature-icon"><i class="fas fa-lock"></i></div>
+            <div class="feature-text">
+                <strong>Secure Authentication</strong>
+                CSRF protection and session management
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Right Form -->
+<div class="auth-form-wrapper">
+    <div class="form-header">
+        <h1>Welcome back 👋</h1>
+        <p>Sign in to your ShopNest account</p>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="error-msg" style="width:100%">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if form.non_field_errors %}
+    <div class="error-msg" style="width:100%">
+        <i class="fas fa-exclamation-circle"></i>
+        {{ form.non_field_errors.0 }}
+    </div>
+    {% endif %}
+
+    <form method="POST" style="width:100%">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label">Username</label>
+            <div class="input-wrap">
+                <i class="fas fa-user"></i>
+                <input type="text" name="username" class="form-input"
+                    placeholder="Enter your username"
+                    value="{{ form.username.value|default:'' }}" required autofocus>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+                <i class="fas fa-lock"></i>
+                <input type="password" name="password" class="form-input"
+                    placeholder="Enter your password" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-login">
+            <i class="fas fa-sign-in-alt"></i>&nbsp; Sign In
+        </button>
+    </form>
+
+    <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-text">New to ShopNest?</div>
+        <div class="divider-line"></div>
+    </div>
+
+    <div class="register-link">
+        Don't have an account? <a href="{% url 'register' %}">Create one free</a>
+    </div>
+
+    <div style="margin-top: 32px; padding: 14px 16px; background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.15); border-radius: 10px; font-size: 0.78rem; color: #94a3b8; line-height: 1.7; width: 100%;">
+        <strong style="color:#60a5fa; display:block; margin-bottom:4px;">🔑 Demo Credentials</strong>
+        <b>Admin:</b> nishant / nishant123 &nbsp;&nbsp;
+    </div>
+</div>
+
+</body>
+</html>

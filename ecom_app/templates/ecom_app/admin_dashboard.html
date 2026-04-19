@@ -1,0 +1,375 @@
+{% extends 'ecom_app/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block nav_admin %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-bar {
+    display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 20px;
+}
+.filter-btn {
+    padding: 6px 16px; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;
+}
+.filter-btn:hover, .filter-btn.active {
+    background: var(--accent-glow); color: var(--accent);
+    border-color: rgba(249,115,22,0.3);
+}
+.action-btn {
+    width: 30px; height: 30px; border-radius: 7px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; cursor: pointer;
+    border: 1px solid; transition: all 0.2s; text-decoration: none;
+}
+.action-view { background: rgba(59,130,246,0.1); color: #60a5fa; border-color: rgba(59,130,246,0.2); }
+.action-edit { background: rgba(249,115,22,0.1); color: var(--accent); border-color: rgba(249,115,22,0.2); }
+.action-del  { background: rgba(239,68,68,0.1);  color: #f87171;      border-color: rgba(239,68,68,0.2); }
+.action-view:hover { background: rgba(59,130,246,0.2); }
+.action-edit:hover { background: rgba(249,115,22,0.2); }
+.action-del:hover  { background: rgba(239,68,68,0.2); }
+
+.status-toggle { position: relative; width: 44px; height: 24px; cursor: pointer; display: inline-block; }
+.status-toggle input { display: none; }
+.toggle-bg {
+    position: absolute; inset: 0; border-radius: 12px;
+    background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.3);
+    transition: all 0.25s;
+}
+.toggle-dot {
+    position: absolute; width: 18px; height: 18px; border-radius: 50%;
+    background: #f87171; top: 2px; left: 2px;
+    transition: all 0.25s; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+.status-toggle input:checked ~ .toggle-bg { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.3); }
+.status-toggle input:checked ~ .toggle-dot { left: 22px; background: var(--success); }
+
+.recent-login-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.recent-login-item:last-child { border-bottom: none; }
+
+/* Modal overlay */
+.modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); z-index: 1000;
+    align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 32px; width: 380px; text-align: center;
+    animation: modalIn .2s ease;
+}
+@keyframes modalIn { from { opacity:0; transform: scale(.95); } to { opacity:1; transform: scale(1); } }
+@keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="stats-grid fade-in">
+    <div class="stat-card orange fade-in fade-in-1">
+        <div class="stat-icon orange"><i class="fas fa-users"></i></div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card green fade-in fade-in-2">
+        <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+        <div class="stat-value">{{ active_users }}</div>
+        <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card red fade-in fade-in-3">
+        <div class="stat-icon red"><i class="fas fa-user-times"></i></div>
+        <div class="stat-value">{{ inactive_users }}</div>
+        <div class="stat-label">Inactive Users</div>
+    </div>
+    <div class="stat-card blue fade-in fade-in-4">
+        <div class="stat-icon blue"><i class="fas fa-user-plus"></i></div>
+        <div class="stat-value">{{ new_today }}</div>
+        <div class="stat-label">New Today</div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 300px; gap: 20px;">
+
+<!-- Table Card -->
+<div class="card fade-in">
+    <div class="card-header">
+        <div class="card-title">All Registered Users</div>
+        <a href="{% url 'admin_add_user' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Add User
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+        <div class="search-bar" style="flex:1;min-width:200px;max-width:320px;">
+            <form method="GET" id="searchForm">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" value="{{ search }}"
+                    placeholder="Search name, email, city…" class="form-control"
+                    style="padding-left:36px" oninput="debounceSearch()">
+                <input type="hidden" name="status" value="{{ status_filter }}">
+            </form>
+        </div>
+        <a href="{% url 'admin_dashboard' %}"
+           class="filter-btn {% if not status_filter %}active{% endif %}">
+            All ({{ total_users }})
+        </a>
+        <a href="{% url 'admin_dashboard' %}?status=active{% if search %}&search={{ search }}{% endif %}"
+           class="filter-btn {% if status_filter == 'active' %}active{% endif %}">
+            <i class="fas fa-circle" style="font-size:.4rem;color:var(--success)"></i>Active ({{ active_users }})
+        </a>
+        <a href="{% url 'admin_dashboard' %}?status=inactive{% if search %}&search={{ search }}{% endif %}"
+           class="filter-btn {% if status_filter == 'inactive' %}active{% endif %}">
+            <i class="fas fa-circle" style="font-size:.4rem;color:var(--danger)"></i>Inactive ({{ inactive_users }})
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th><th>User</th><th>Contact</th>
+                    <th>Location</th><th>Joined</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr id="row-{{ u.id }}">
+                    <td class="text-muted" style="font-size:.78rem">{{ forloop.counter }}</td>
+                    <td>
+                        <div class="user-cell">
+                            <div class="avatar-sm">
+                                {% if u.profile_photo %}<img src="{{ u.profile_photo.url }}" alt="">
+                                {% else %}{{ u.get_display_name|first|upper }}{% endif %}
+                            </div>
+                            <div>
+                                <div class="user-name">{{ u.get_display_name }}</div>
+                                <div class="user-email">@{{ u.username }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-size:.83rem">{{ u.email }}</div>
+                        <div class="text-muted" style="font-size:.75rem">{{ u.phone_number }}</div>
+                    </td>
+                    <td>
+                        <div style="font-size:.83rem">{{ u.city|default:"—" }}</div>
+                        <div class="text-muted" style="font-size:.75rem">{{ u.state|default:"" }}</div>
+                    </td>
+                    <td class="text-muted" style="font-size:.78rem;white-space:nowrap">
+                        {{ u.created_at|date:"d M Y" }}
+                    </td>
+                    <td>
+                        <label class="status-toggle" title="Toggle active/inactive"
+                               onclick="toggleStatus({{ u.id }}, this); return false;">
+                            <input type="checkbox" {% if u.is_active %}checked{% endif %}>
+                            <div class="toggle-bg"></div>
+                            <div class="toggle-dot"></div>
+                        </label>
+                        <span id="badge-{{ u.id }}"
+                              class="badge {% if u.is_active %}badge-active{% else %}badge-inactive{% endif %}"
+                              style="margin-left:8px">{{ u.status_label }}</span>
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:5px">
+                            <a href="{% url 'admin_user_detail' u.id %}"
+                               class="action-btn action-view" title="View Profile">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'edit_user' u.id %}"
+                               class="action-btn action-edit" title="Edit User">
+                                <i class="fas fa-pencil"></i>
+                            </a>
+                            <button class="action-btn action-del" title="Delete User"
+                                    onclick="openDeleteModal({{ u.id }}, '{{ u.username }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="fas fa-users"></i>
+                            <h3>No users found</h3>
+                            <p>Try adjusting your search or filters</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if users.has_other_pages %}
+    <div class="pagination">
+        {% if users.has_previous %}
+            <a href="?page={{ users.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+        {% endif %}
+        {% for num in users.paginator.page_range %}
+            <a href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}"
+               class="page-btn {% if users.number == num %}active{% endif %}">{{ num }}</a>
+        {% endfor %}
+        {% if users.has_next %}
+            <a href="?page={{ users.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Right Sidebar -->
+<div>
+    <div class="card fade-in" style="margin-bottom:20px">
+        <div class="card-header" style="margin-bottom:12px">
+            <div class="card-title">Recent Logins</div>
+            <span class="badge badge-active">Live</span>
+        </div>
+        {% for activity in recent_logins %}
+        <div class="recent-login-item">
+            <div class="avatar-sm" style="width:30px;height:30px;font-size:.7rem">
+                {{ activity.user.get_display_name|first|upper }}
+            </div>
+            <div style="flex:1;min-width:0">
+                <div style="font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                    {{ activity.user.get_display_name }}
+                </div>
+                <div class="text-muted" style="font-size:.72rem">{{ activity.login_time|date:"d M, H:i" }}</div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted" style="font-size:.8rem">No recent activity</p>
+        {% endfor %}
+    </div>
+
+    <div class="card fade-in">
+        <div class="card-title" style="margin-bottom:16px">User Status</div>
+        <canvas id="statusChart" height="180"></canvas>
+        <div style="display:flex;gap:16px;justify-content:center;margin-top:14px">
+            <div style="display:flex;align-items:center;gap:6px;font-size:.78rem">
+                <div style="width:10px;height:10px;border-radius:50%;background:var(--success)"></div>
+                Active {{ active_users }}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:.78rem">
+                <div style="width:10px;height:10px;border-radius:50%;background:var(--danger)"></div>
+                Inactive {{ inactive_users }}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-box">
+        <div style="width:56px;height:56px;border-radius:50%;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#f87171">
+            <i class="fas fa-trash-alt"></i>
+        </div>
+        <h3 style="font-family:var(--font-display);font-size:1.1rem;margin-bottom:8px">Delete User?</h3>
+        <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:24px">
+            Permanently delete <strong id="deleteUsername" style="color:var(--text-primary)"></strong> and all their data. This cannot be undone.
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center">
+            <button onclick="closeDeleteModal()" class="btn btn-secondary">Cancel</button>
+            <form id="deleteForm" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// Donut chart
+new Chart(document.getElementById('statusChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+        datasets: [{
+            data: [{{ active_users }}, {{ inactive_users }}],
+            backgroundColor: ['rgba(34,197,94,0.7)', 'rgba(239,68,68,0.7)'],
+            borderColor: ['rgba(34,197,94,1)', 'rgba(239,68,68,1)'],
+            borderWidth: 2, hoverOffset: 6,
+        }]
+    },
+    options: {
+        cutout: '72%',
+        plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => ` ${c.parsed} users` } }
+        },
+        animation: { animateRotate: true, duration: 800 }
+    }
+});
+
+// Toggle user active status via AJAX
+function toggleStatus(userId, labelEl) {
+    const checkbox = labelEl.querySelector('input');
+    fetch(`/panel/user/${userId}/toggle/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            checkbox.checked = data.is_active;
+            const badge = document.getElementById('badge-' + userId);
+            badge.className = 'badge badge-' + (data.is_active ? 'active' : 'inactive');
+            badge.textContent = data.status_label;
+            showToast(data.message, data.is_active ? 'success' : 'error');
+        }
+    })
+    .catch(() => showToast('Network error. Please try again.', 'error'));
+}
+
+// Delete modal
+function openDeleteModal(id, username) {
+    document.getElementById('deleteUsername').textContent = username;
+    document.getElementById('deleteForm').action = `/panel/user/${id}/delete/`;
+    document.getElementById('deleteModal').classList.add('open');
+}
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('open');
+}
+// Close modal on overlay click
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeDeleteModal();
+});
+
+// Toast notification
+function showToast(msg, type) {
+    const t = document.createElement('div');
+    const isSuccess = type === 'success';
+    t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;
+        border-radius:10px;font-size:.875rem;font-weight:600;
+        display:flex;align-items:center;gap:8px;animation:slideUp .3s ease;
+        background:${isSuccess ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)'};
+        border:1px solid ${isSuccess ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'};
+        color:${isSuccess ? '#22c55e' : '#ef4444'};box-shadow:0 4px 20px rgba(0,0,0,0.3)`;
+    t.innerHTML = `<i class="fas fa-${isSuccess ? 'check' : 'times'}-circle"></i> ${msg}`;
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(10px)'; t.style.transition = 'all .3s'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// Debounced search
+let searchTimer;
+function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => document.getElementById('searchForm').submit(), 500);
+}
+</script>
+{% endblock %}

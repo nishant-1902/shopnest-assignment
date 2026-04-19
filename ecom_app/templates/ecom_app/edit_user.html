@@ -1,0 +1,114 @@
+{% extends 'ecom_app/base.html' %}
+{% block title %}Edit {{ edited_user.username }}{% endblock %}
+{% block page_title %}Edit User{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div style="max-width:760px">
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card fade-in">
+        <div class="card-header">
+            <div class="card-title">Editing: {{ edited_user.get_display_name }}</div>
+            <span class="badge {% if edited_user.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                {{ edited_user.status_label }}
+            </span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Account Status</label>
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                <div class="toggle-switch">
+                    {{ form.is_active }}
+                </div>
+                <span style="font-size:.875rem">{{ form.is_active.label }}</span>
+            </label>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:4px">
+                Inactive users cannot log in to their account
+            </div>
+        </div>
+
+        <div class="section-divider">
+            <div class="section-divider-text">Personal Info</div>
+            <div class="section-divider-line"></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                {{ form.full_name }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                {{ form.email }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                {{ form.phone_number }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date of Birth</label>
+                {{ form.date_of_birth }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Gender</label>
+                {{ form.gender }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Profile Photo</label>
+                {% if edited_user.profile_photo %}
+                <div style="margin-bottom:8px">
+                    <img src="{{ edited_user.profile_photo.url }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)">
+                </div>
+                {% endif %}
+                {{ form.profile_photo }}
+            </div>
+        </div>
+
+        <div class="section-divider">
+            <div class="section-divider-text">Address</div>
+            <div class="section-divider-line"></div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Street Address</label>
+            {{ form.address_line1 }}
+        </div>
+        <div class="form-group">
+            <label class="form-label">Address Line 2</label>
+            {{ form.address_line2 }}
+        </div>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label class="form-label">City</label>
+                {{ form.city }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">State</label>
+                {{ form.state }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">PIN Code</label>
+                {{ form.pincode }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Country</label>
+            {{ form.country }}
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:8px;padding-top:20px;border-top:1px solid var(--border)">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <a href="{% url 'admin_user_detail' edited_user.id %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </div>
+</form>
+</div>
+{% endblock %}

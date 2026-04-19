@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account — ShopNest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #080c14;
+            --card: #0f1623;
+            --border: rgba(255,255,255,0.07);
+            --border-bright: rgba(255,255,255,0.12);
+            --accent: #f97316;
+            --accent-glow: rgba(249,115,22,0.2);
+            --text: #f1f5f9;
+            --muted: #64748b;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0;
+        }
+        .register-layout {
+            display: flex; min-height: 100vh;
+        }
+        /* Sticky left brand */
+        .brand-col {
+            width: 320px; flex-shrink: 0;
+            background: linear-gradient(180deg, #0a1628 0%, #0d1e3a 100%);
+            border-right: 1px solid var(--border);
+            padding: 48px 36px;
+            display: flex; flex-direction: column;
+            position: sticky; top: 0; height: 100vh;
+            overflow: hidden;
+        }
+        .brand-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem; font-weight: 800;
+        }
+        .brand-logo span { color: var(--accent); }
+        .brand-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+        .brand-steps {
+            margin-top: 56px;
+            display: flex; flex-direction: column; gap: 0;
+        }
+        .step-item {
+            display: flex; gap: 16px; padding-bottom: 32px;
+            position: relative;
+        }
+        .step-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 15px; top: 32px; bottom: 0;
+            width: 1px;
+            background: var(--border);
+        }
+        .step-num {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--accent-glow);
+            border: 1px solid rgba(249,115,22,0.3);
+            color: var(--accent);
+            font-size: 0.78rem; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; position: relative; z-index: 1;
+            font-family: 'Syne', sans-serif;
+        }
+        .step-num.done {
+            background: rgba(34,197,94,0.15);
+            border-color: rgba(34,197,94,0.3);
+            color: var(--success);
+        }
+        .step-info { padding-top: 4px; }
+        .step-title { font-size: 0.875rem; font-weight: 600; }
+        .step-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+        .brand-footer {
+            margin-top: auto;
+            font-size: 0.78rem; color: var(--muted);
+        }
+
+        /* Main form area */
+        .form-col {
+            flex: 1; padding: 48px 56px;
+            overflow-y: auto;
+        }
+        .form-col-header { margin-bottom: 40px; }
+        .form-col-header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.75rem; font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .form-col-header p { color: var(--muted); margin-top: 6px; }
+
+        .section-header {
+            display: flex; align-items: center; gap: 12px;
+            margin: 36px 0 20px;
+        }
+        .section-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem;
+        }
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.9rem; font-weight: 700;
+        }
+        .section-line { flex: 1; height: 1px; background: var(--border); }
+
+        .form-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+        }
+        .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .form-grid.cols-1 { grid-template-columns: 1fr; }
+        .span-2 { grid-column: span 2; }
+
+        .form-group { }
+        .form-label {
+            display: block;
+            font-size: 0.73rem; font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase; letter-spacing: 0.8px;
+            margin-bottom: 7px;
+        }
+        .input-wrap { position: relative; }
+        .input-wrap i {
+            position: absolute; left: 12px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted); font-size: 0.85rem; pointer-events: none;
+        }
+        .form-input {
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px 10px 36px;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .form-input.no-icon { padding-left: 12px; }
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .form-input::placeholder { color: rgba(255,255,255,0.18); }
+        select.form-input option { background: #0f1623; }
+        .field-err { font-size: 0.75rem; color: #f87171; margin-top: 4px; }
+
+        /* Photo upload */
+        .photo-section {
+            display: flex; align-items: flex-start; gap: 24px;
+            padding: 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 4px;
+        }
+        .photo-circle {
+            width: 80px; height: 80px; border-radius: 50%;
+            border: 2px dashed rgba(249,115,22,0.4);
+            background: var(--accent-glow);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; overflow: hidden;
+            font-size: 1.8rem; color: var(--accent);
+            transition: all 0.2s;
+        }
+        .photo-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-info h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+        .photo-info p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+        .photo-info label {
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-top: 10px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(249,115,22,0.25);
+            color: var(--accent);
+            padding: 7px 14px; border-radius: 7px;
+            font-size: 0.8rem; font-weight: 600; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .photo-info label:hover { background: rgba(249,115,22,0.25); }
+        #id_profile_photo { display: none; }
+
+        .submit-area {
+            margin-top: 36px;
+            display: flex; align-items: center; gap: 16px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        .btn-submit {
+            background: var(--accent);
+            color: #fff;
+            padding: 13px 32px;
+            border-radius: 10px;
+            font-size: 0.95rem; font-weight: 700;
+            border: none; cursor: pointer;
+            font-family: 'Syne', sans-serif;
+            letter-spacing: 0.3px;
+            transition: all 0.2s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .btn-submit:hover {
+            background: #ea6c0a;
+            box-shadow: 0 8px 30px rgba(249,115,22,0.3);
+            transform: translateY(-1px);
+        }
+        .login-link { font-size: 0.875rem; color: var(--muted); }
+        .login-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+        .global-errors {
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+        }
+        .global-errors p { font-size: 0.85rem; color: #f87171; display: flex; align-items: center; gap: 8px; }
+
+        @media (max-width: 900px) {
+            .brand-col { display: none; }
+            .form-col { padding: 32px 24px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid.cols-3 { grid-template-columns: 1fr; }
+            .span-2 { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-layout">
+    <!-- Brand Column -->
+    <div class="brand-col">
+        <div class="brand-logo">Shop<span>Nest</span></div>
+        <div class="brand-sub">E-COMMERCE PLATFORM</div>
+
+        <div class="brand-steps">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-info">
+                    <div class="step-title">Account Info</div>
+                    <div class="step-desc">Username, email, password</div>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-info">
+                    <div class="step-title">Personal Details</div>
+                    <div class="step-desc">Name, DOB, contact, photo</div>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-info">
+                    <div class="step-title">Address</div>
+                    <div class="step-desc">Delivery location details</div>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num done"><i class="fas fa-check" style="font-size:.7rem"></i></div>
+                <div class="step-info">
+                    <div class="step-title">All Done!</div>
+                    <div class="step-desc">Start shopping immediately</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            Already have an account? <a href="{% url 'login' %}" style="color: var(--accent); text-decoration:none">Sign in →</a>
+        </div>
+    </div>
+
+    <!-- Form Column -->
+    <div class="form-col">
+        <div class="form-col-header">
+            <h1>Create your account</h1>
+            <p>Fill in the details below to join ShopNest</p>
+        </div>
+
+        {% if messages %}
+        <div class="global-errors">
+            {% for message in messages %}
+            <p><i class="fas fa-exclamation-circle"></i> {{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- Account Info -->
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-user-shield"></i></div>
+                <div class="section-title">Account Information</div>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Username *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-at"></i>
+                        <input type="text" name="username" class="form-input"
+                            placeholder="unique_username"
+                            value="{{ form.username.value|default:'' }}" required>
+                    </div>
+                    {% if form.username.errors %}<div class="field-err">{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" class="form-input"
+                            placeholder="you@example.com"
+                            value="{{ form.email.value|default:'' }}" required>
+                    </div>
+                    {% if form.email.errors %}<div class="field-err">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password1" class="form-input" placeholder="Create strong password" required>
+                    </div>
+                    {% if form.password1.errors %}<div class="field-err">{{ form.password1.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password2" class="form-input" placeholder="Repeat your password" required>
+                    </div>
+                    {% if form.password2.errors %}<div class="field-err">{{ form.password2.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- Personal Details -->
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-id-card"></i></div>
+                <div class="section-title">Personal Details</div>
+                <div class="section-line"></div>
+            </div>
+
+            <!-- Photo Upload -->
+            <div class="photo-section" style="margin-bottom: 20px;">
+                <div class="photo-circle" id="photoPreview">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <div class="photo-info">
+                    <h4>Profile Photo</h4>
+                    <p>Upload a clear photo of yourself.<br>JPG, PNG, GIF — Max 5MB</p>
+                    <label for="id_profile_photo">
+                        <i class="fas fa-upload"></i> Choose Photo
+                    </label>
+                    <input type="file" name="profile_photo" id="id_profile_photo" accept="image/*">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group span-2">
+                    <label class="form-label">Full Name *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="full_name" class="form-input"
+                            placeholder="First and Last Name"
+                            value="{{ form.full_name.value|default:'' }}" required>
+                    </div>
+                    {% if form.full_name.errors %}<div class="field-err">{{ form.full_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" name="phone_number" class="form-input"
+                            placeholder="+91 XXXXX XXXXX"
+                            value="{{ form.phone_number.value|default:'' }}" required>
+                    </div>
+                    {% if form.phone_number.errors %}<div class="field-err">{{ form.phone_number.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date of Birth *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-birthday-cake"></i>
+                        <input type="date" name="date_of_birth" class="form-input"
+                            value="{{ form.date_of_birth.value|default:'' }}" required>
+                    </div>
+                    {% if form.date_of_birth.errors %}<div class="field-err">{{ form.date_of_birth.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Gender</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-venus-mars"></i>
+                        <select name="gender" class="form-input">
+                            <option value="">Select Gender</option>
+                            <option value="M" {% if form.gender.value == 'M' %}selected{% endif %}>Male</option>
+                            <option value="F" {% if form.gender.value == 'F' %}selected{% endif %}>Female</option>
+                            <option value="O" {% if form.gender.value == 'O' %}selected{% endif %}>Other</option>
+                            <option value="P" {% if form.gender.value == 'P' %}selected{% endif %}>Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address -->
+            <div class="section-header">
+                <div class="section-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="section-title">Address Details</div>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group span-2">
+                    <label class="form-label">Street Address *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-road"></i>
+                        <input type="text" name="address_line1" class="form-input"
+                            placeholder="House No., Street Name"
+                            value="{{ form.address_line1.value|default:'' }}" required>
+                    </div>
+                </div>
+                <div class="form-group span-2">
+                    <label class="form-label">Address Line 2 <span style="font-size:.7rem;text-transform:none;letter-spacing:0">(optional)</span></label>
+                    <div class="input-wrap">
+                        <i class="fas fa-building"></i>
+                        <input type="text" name="address_line2" class="form-input"
+                            placeholder="Apartment, Suite, Area"
+                            value="{{ form.address_line2.value|default:'' }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">City *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-city"></i>
+                        <input type="text" name="city" class="form-input"
+                            placeholder="e.g. Pune"
+                            value="{{ form.city.value|default:'' }}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">State *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-map"></i>
+                        <input type="text" name="state" class="form-input"
+                            placeholder="e.g. Maharashtra"
+                            value="{{ form.state.value|default:'' }}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PIN Code *</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-hashtag"></i>
+                        <input type="text" name="pincode" class="form-input"
+                            placeholder="411 018"
+                            value="{{ form.pincode.value|default:'' }}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Country</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-globe-asia"></i>
+                        <input type="text" name="country" class="form-input"
+                            placeholder="India"
+                            value="{{ form.country.value|default:'India' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="submit-area">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+                <div class="login-link">
+                    Already registered? <a href="{% url 'login' %}">Sign in</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('id_profile_photo').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const preview = document.getElementById('photoPreview');
+            preview.innerHTML = `<img src="${ev.target.result}" alt="Preview">`;
+            preview.style.border = '2px solid #f97316';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+
+</body>
+</html>

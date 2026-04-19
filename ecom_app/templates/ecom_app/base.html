@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopNest{% endblock %} — E-Commerce Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #080c14;
+            --bg-card: #0f1623;
+            --bg-hover: #161e2e;
+            --border: rgba(255,255,255,0.07);
+            --border-bright: rgba(255,255,255,0.14);
+            --accent: #f97316;
+            --accent-glow: rgba(249,115,22,0.25);
+            --accent2: #3b82f6;
+            --accent2-glow: rgba(59,130,246,0.2);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.4);
+            --shadow-accent: 0 0 40px rgba(249,115,22,0.15);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            position: fixed; left: 0; top: 0; bottom: 0;
+            width: 260px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .logo-text span { color: var(--accent); }
+        .logo-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+        .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+        .nav-section-label {
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 8px 12px 6px;
+            margin-top: 8px;
+        }
+        .nav-link {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+        .nav-link:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .nav-link.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(249,115,22,0.2);
+        }
+        .nav-link i { width: 18px; text-align: center; font-size: 0.9rem; }
+        .sidebar-user {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .sidebar-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--accent-glow);
+            border: 2px solid var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; font-weight: 700; color: var(--accent);
+            overflow: hidden; flex-shrink: 0;
+        }
+        .sidebar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .sidebar-user-info { flex: 1; min-width: 0; }
+        .sidebar-user-name {
+            font-size: 0.85rem; font-weight: 600;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .sidebar-user-role {
+            font-size: 0.7rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        /* ── MAIN LAYOUT ── */
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        .topbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .topbar-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .topbar-actions { display: flex; align-items: center; gap: 12px; }
+        .btn-icon {
+            width: 36px; height: 36px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+            text-decoration: none; font-size: 0.85rem;
+        }
+        .btn-icon:hover { background: var(--bg-deep); color: var(--text-primary); }
+        .page-content { padding: 32px; flex: 1; }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1rem; font-weight: 700;
+        }
+
+        /* ── STATS GRID ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            position: relative; overflow: hidden;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .stat-card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+        .stat-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        }
+        .stat-card.orange::before { background: linear-gradient(90deg, var(--accent), #fb923c); }
+        .stat-card.blue::before { background: linear-gradient(90deg, var(--accent2), #60a5fa); }
+        .stat-card.green::before { background: linear-gradient(90deg, var(--success), #4ade80); }
+        .stat-card.red::before { background: linear-gradient(90deg, var(--danger), #f87171); }
+        .stat-icon {
+            width: 42px; height: 42px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; margin-bottom: 14px;
+        }
+        .stat-icon.orange { background: var(--accent-glow); color: var(--accent); }
+        .stat-icon.blue { background: var(--accent2-glow); color: var(--accent2); }
+        .stat-icon.green { background: rgba(34,197,94,0.15); color: var(--success); }
+        .stat-icon.red { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 2rem; font-weight: 800; line-height: 1;
+            margin-bottom: 4px;
+        }
+        .stat-label { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* ── TABLE ── */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+        }
+        table {
+            width: 100%; border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        thead th {
+            background: var(--bg-hover);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 12px 16px;
+            font-weight: 600;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--bg-hover); }
+        tbody td { padding: 12px 16px; vertical-align: middle; }
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .avatar-sm {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-bright);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 700; color: var(--accent);
+            overflow: hidden; flex-shrink: 0;
+        }
+        .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+        .user-name { font-weight: 600; font-size: 0.875rem; }
+        .user-email { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* ── BADGES ── */
+        .badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 0.72rem; font-weight: 600; letter-spacing: 0.3px;
+        }
+        .badge-active { background: rgba(34,197,94,0.12); color: var(--success); border: 1px solid rgba(34,197,94,0.2); }
+        .badge-inactive { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+        .badge-admin { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(249,115,22,0.2); }
+        .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 9px 18px; border-radius: var(--radius-sm);
+            font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            border: none; transition: all 0.2s; text-decoration: none;
+            font-family: var(--font-body);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-primary:hover { background: #ea6c0a; box-shadow: var(--shadow-accent); }
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { color: var(--text-primary); border-color: var(--border-bright); }
+        .btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+        .btn-danger:hover { background: rgba(239,68,68,0.2); }
+        .btn-success { background: rgba(34,197,94,0.1); color: var(--success); border: 1px solid rgba(34,197,94,0.2); }
+        .btn-success:hover { background: rgba(34,197,94,0.2); }
+        .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+        .btn-xs { padding: 3px 9px; font-size: 0.72rem; }
+
+        /* ── FORMS ── */
+        .form-group { margin-bottom: 20px; }
+        .form-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+        .form-control {
+            width: 100%;
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-family: var(--font-body);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .form-control:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .form-control::placeholder { color: var(--text-muted); }
+        select.form-control option { background: var(--bg-card); }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+        .field-error {
+            font-size: 0.78rem;
+            color: var(--danger);
+            margin-top: 5px;
+        }
+        .section-divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 28px 0 20px;
+        }
+        .section-divider-text {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .section-divider-line {
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── ALERTS ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            margin-bottom: 20px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .alert-success { background: rgba(34,197,94,0.1); color: var(--success); border: 1px solid rgba(34,197,94,0.2); }
+        .alert-error { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+        .alert-info { background: var(--accent2-glow); color: var(--accent2); border: 1px solid rgba(59,130,246,0.2); }
+
+        /* ── SEARCH BAR ── */
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            padding-left: 38px;
+        }
+        .search-bar i {
+            position: absolute; left: 12px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted); font-size: 0.85rem;
+        }
+
+        /* ── PAGINATION ── */
+        .pagination {
+            display: flex; align-items: center; gap: 4px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .page-btn {
+            width: 34px; height: 34px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+            text-decoration: none; font-size: 0.85rem;
+        }
+        .page-btn:hover, .page-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* ── PROFILE PHOTO UPLOAD ── */
+        .photo-upload-area {
+            border: 2px dashed var(--border-bright);
+            border-radius: var(--radius);
+            padding: 28px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .photo-upload-area:hover {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+        .photo-preview {
+            width: 90px; height: 90px; border-radius: 50%;
+            margin: 0 auto 12px;
+            border: 3px solid var(--accent);
+            overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--bg-hover); font-size: 2rem; color: var(--accent);
+        }
+        .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* ── TOGGLE SWITCH ── */
+        .toggle-switch {
+            display: inline-flex; align-items: center; gap: 8px;
+            cursor: pointer;
+        }
+        .toggle-switch input { display: none; }
+        .toggle-track {
+            width: 40px; height: 22px; border-radius: 11px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-bright);
+            position: relative; transition: background 0.2s;
+        }
+        .toggle-thumb {
+            position: absolute; top: 2px; left: 2px;
+            width: 16px; height: 16px; border-radius: 50%;
+            background: var(--text-muted);
+            transition: all 0.2s;
+        }
+        .toggle-switch input:checked ~ .toggle-track { background: var(--success); border-color: var(--success); }
+        .toggle-switch input:checked ~ .toggle-track .toggle-thumb {
+            left: 20px; background: #fff;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+        .fade-in-1 { animation-delay: 0.05s; opacity: 0; }
+        .fade-in-2 { animation-delay: 0.1s; opacity: 0; }
+        .fade-in-3 { animation-delay: 0.15s; opacity: 0; }
+        .fade-in-4 { animation-delay: 0.2s; opacity: 0; }
+
+        /* ── MISC ── */
+        .empty-state {
+            text-align: center; padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 16px; opacity: 0.3; }
+        .empty-state h3 { font-size: 1rem; margin-bottom: 6px; color: var(--text-secondary); }
+        .text-muted { color: var(--text-muted); }
+        .text-accent { color: var(--accent); }
+        .fw-bold { font-weight: 700; }
+        .d-flex { display: flex; }
+        .align-center { align-items: center; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .mb-0 { margin-bottom: 0; }
+        .mt-2 { margin-top: 8px; }
+        .w-full { width: 100%; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+            .form-row, .form-row-3 { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<!-- Sidebar -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-text">Shop<span>Nest</span></div>
+        <div class="logo-sub">E-Commerce Platform</div>
+    </div>
+    <nav class="sidebar-nav">
+        {% if user.is_staff %}
+            <div class="nav-section-label">Admin Panel</div>
+            <a href="{% url 'admin_dashboard' %}" class="nav-link {% block nav_admin %}{% endblock %}">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a href="{% url 'admin_add_user' %}" class="nav-link">
+                <i class="fas fa-user-plus"></i> Add New User
+            </a>
+            <a href="{% url 'admin_dashboard' %}?status=active" class="nav-link">
+                <i class="fas fa-user-check"></i> Active Users
+            </a>
+            <a href="{% url 'admin_dashboard' %}?status=inactive" class="nav-link">
+                <i class="fas fa-user-times"></i> Inactive Users
+            </a>
+            <div class="nav-section-label">System</div>
+            <a href="/admin/" class="nav-link">
+                <i class="fas fa-cog"></i> Django Admin
+            </a>
+        {% else %}
+            <div class="nav-section-label">My Account</div>
+            <a href="{% url 'user_dashboard' %}" class="nav-link {% block nav_dash %}{% endblock %}">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{% url 'user_profile' %}" class="nav-link {% block nav_profile %}{% endblock %}">
+                <i class="fas fa-user-circle"></i> My Profile
+            </a>
+        {% endif %}
+    </nav>
+    <div class="sidebar-user">
+        <div class="sidebar-avatar">
+            {% if user.profile_photo %}
+                <img src="{{ user.profile_photo.url }}" alt="">
+            {% else %}
+                {{ user.get_display_name|first|upper }}
+            {% endif %}
+        </div>
+        <div class="sidebar-user-info">
+            <div class="sidebar-user-name">{{ user.get_display_name }}</div>
+            <div class="sidebar-user-role">{{ user.role_label }}</div>
+        </div>
+        <a href="{% url 'logout' %}" class="btn-icon" title="Logout">
+            <i class="fas fa-sign-out-alt"></i>
+        </a>
+    </div>
+</aside>
+{% endif %}
+
+<!-- Main Content -->
+<div class="main-content">
+    {% if user.is_authenticated %}
+    <header class="topbar">
+        <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="topbar-actions">
+            <span class="text-muted" style="font-size:.8rem">{{ user.email }}</span>
+            <a href="{% if user.is_staff %}{% url 'admin_dashboard' %}{% else %}{% url 'user_profile' %}{% endif %}" class="btn-icon">
+                <i class="fas fa-user"></i>
+            </a>
+            <a href="{% url 'logout' %}" class="btn-icon">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </header>
+    {% endif %}
+
+    <div {% if user.is_authenticated %}class="page-content"{% endif %}>
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %} fade-in">
+            <i class="fas fa-{% if message.tags == 'error' %}exclamation-circle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script>
+// CSRF helper
+function getCookie(name) {
+    let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+    return v ? v[2] : null;
+}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

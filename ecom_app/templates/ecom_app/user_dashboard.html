@@ -1,0 +1,106 @@
+{% extends 'ecom_app/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block nav_dash %}active{% endblock %}
+
+{% block content %}
+<!-- Welcome Hero -->
+<div style="background:linear-gradient(135deg,#0a1628 0%,#0f1e3a 100%);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:28px;position:relative;overflow:hidden;" class="fade-in">
+    <div style="position:absolute;top:-40px;right:-40px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,0.07) 0%,transparent 70%)"></div>
+    <div style="display:flex;align-items:center;gap:20px">
+        <div style="width:72px;height:72px;border-radius:50%;border:3px solid var(--accent);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:var(--accent);background:var(--accent-glow);flex-shrink:0">
+            {% if user.profile_photo %}
+                <img src="{{ user.profile_photo.url }}" style="width:100%;height:100%;object-fit:cover" alt="">
+            {% else %}
+                {{ user.get_display_name|first|upper }}
+            {% endif %}
+        </div>
+        <div>
+            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:800">
+                Hello, {{ user.get_display_name }}! 👋
+            </div>
+            <div style="color:var(--text-muted);margin-top:4px;font-size:.9rem">
+                Welcome to your ShopNest account — member since {{ user.created_at|date:"F Y" }}
+            </div>
+        </div>
+        <div style="margin-left:auto">
+            <a href="{% url 'user_profile' %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+    <!-- Profile Summary -->
+    <div class="card fade-in">
+        <div class="card-title" style="margin-bottom:20px">Profile Summary</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            {% with fields=user %}
+            <div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px">
+                <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px"><i class="fas fa-user" style="margin-right:4px"></i> Full Name</div>
+                <div style="font-size:.88rem;font-weight:500">{{ user.full_name|default:"Not set" }}</div>
+            </div>
+            <div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px">
+                <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px"><i class="fas fa-envelope" style="margin-right:4px"></i> Email</div>
+                <div style="font-size:.88rem;font-weight:500">{{ user.email }}</div>
+            </div>
+            <div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px">
+                <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px"><i class="fas fa-phone" style="margin-right:4px"></i> Phone</div>
+                <div style="font-size:.88rem;font-weight:500">{{ user.phone_number|default:"Not set" }}</div>
+            </div>
+            <div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px">
+                <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px"><i class="fas fa-birthday-cake" style="margin-right:4px"></i> Date of Birth</div>
+                <div style="font-size:.88rem;font-weight:500">{{ user.date_of_birth|date:"d F Y"|default:"Not set" }}</div>
+            </div>
+            <div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;grid-column:span 2">
+                <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px"><i class="fas fa-map-marker-alt" style="margin-right:4px"></i> Address</div>
+                <div style="font-size:.88rem;font-weight:500">{{ user.get_full_address|default:"No address provided" }}</div>
+            </div>
+            {% endwith %}
+        </div>
+
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end">
+            <a href="{% url 'user_profile' %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-pencil"></i> Update Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Right column -->
+    <div>
+        <!-- Account Status -->
+        <div class="card fade-in" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:16px">Account Status</div>
+            <div style="text-align:center;padding:16px 0">
+                <div style="width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+                    {% if user.is_active %}background:rgba(34,197,94,0.1);color:var(--success);border:2px solid rgba(34,197,94,0.3){% else %}background:rgba(239,68,68,0.1);color:var(--danger);border:2px solid rgba(239,68,68,0.3){% endif %}">
+                    <i class="fas fa-{% if user.is_active %}shield-check{% else %}ban{% endif %}"></i>
+                </div>
+                <span class="badge {% if user.is_active %}badge-active{% else %}badge-inactive{% endif %}" style="font-size:.85rem;padding:6px 16px">
+                    {{ user.status_label }}
+                </span>
+                <p style="font-size:.78rem;color:var(--text-muted);margin-top:10px">
+                    {% if user.is_active %}Your account is active and in good standing{% else %}Your account is currently inactive{% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Login History -->
+        <div class="card fade-in">
+            <div class="card-title" style="margin-bottom:14px">Recent Logins</div>
+            {% for log in login_history %}
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+                <div style="width:7px;height:7px;border-radius:50%;background:var(--success);flex-shrink:0"></div>
+                <div style="flex:1">
+                    <div style="font-size:.78rem;font-weight:500">{{ log.login_time|date:"d M, H:i" }}</div>
+                    <div class="text-muted" style="font-size:.7rem">{{ log.ip_address|default:"—" }}</div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted" style="font-size:.8rem">No login history</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

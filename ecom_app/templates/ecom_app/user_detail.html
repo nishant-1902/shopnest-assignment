@@ -1,0 +1,146 @@
+{% extends 'ecom_app/base.html' %}
+{% block title %}{{ viewed_user.get_display_name }} — Profile{% endblock %}
+{% block page_title %}User Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-hero {
+    background: linear-gradient(135deg, #0a1628 0%, #0f1e3a 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    display: flex; align-items: center; gap: 28px;
+    margin-bottom: 24px;
+    position: relative; overflow: hidden;
+}
+.profile-hero::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(249,115,22,0.08) 0%, transparent 70%);
+}
+.profile-avatar {
+    width: 90px; height: 90px; border-radius: 50%;
+    border: 3px solid var(--accent);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; font-weight: 800; color: var(--accent);
+    background: var(--accent-glow); flex-shrink: 0;
+}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-name {
+    font-family: var(--font-display);
+    font-size: 1.4rem; font-weight: 800;
+}
+.info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.info-item {
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+}
+.info-item-label { font-size: .7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+.info-item-value { font-size: .88rem; font-weight: 500; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a></div>
+
+<div class="profile-hero fade-in">
+    <div class="profile-avatar">
+        {% if viewed_user.profile_photo %}
+            <img src="{{ viewed_user.profile_photo.url }}" alt="">
+        {% else %}
+            {{ viewed_user.get_display_name|first|upper }}
+        {% endif %}
+    </div>
+    <div>
+        <div class="profile-name">{{ viewed_user.get_display_name }}</div>
+        <div style="color:var(--text-muted);font-size:.875rem;margin:4px 0">@{{ viewed_user.username }} &middot; {{ viewed_user.email }}</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+            <span class="badge {% if viewed_user.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                {{ viewed_user.status_label }}
+            </span>
+            <span class="badge" style="background:rgba(59,130,246,0.1);color:#60a5fa;border:1px solid rgba(59,130,246,0.2)">
+                Joined {{ viewed_user.created_at|date:"d M Y" }}
+            </span>
+        </div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px">
+        <a href="{% url 'edit_user' viewed_user.id %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-pencil"></i> Edit
+        </a>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card fade-in">
+        <div class="card-title" style="margin-bottom:18px">Personal Information</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+            {% for label, value in forloop.parentloop.counter0|yesno:"," %}{% endfor %}
+            <div class="info-item">
+                <div class="info-item-label"><i class="fas fa-user" style="margin-right:4px"></i> Full Name</div>
+                <div class="info-item-value">{{ viewed_user.full_name|default:"—" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-item-label"><i class="fas fa-envelope" style="margin-right:4px"></i> Email</div>
+                <div class="info-item-value">{{ viewed_user.email }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-item-label"><i class="fas fa-phone" style="margin-right:4px"></i> Phone</div>
+                <div class="info-item-value">{{ viewed_user.phone_number|default:"—" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-item-label"><i class="fas fa-birthday-cake" style="margin-right:4px"></i> Date of Birth</div>
+                <div class="info-item-value">{{ viewed_user.date_of_birth|date:"d F Y"|default:"—" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-item-label"><i class="fas fa-venus-mars" style="margin-right:4px"></i> Gender</div>
+                <div class="info-item-value">{{ viewed_user.get_gender_display|default:"—" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-item-label"><i class="fas fa-network-wired" style="margin-right:4px"></i> Last Login IP</div>
+                <div class="info-item-value">{{ viewed_user.last_login_ip|default:"—" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="card fade-in" style="margin-bottom:20px">
+            <div class="card-title" style="margin-bottom:18px">Address</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="info-item">
+                    <div class="info-item-label"><i class="fas fa-map-marker-alt" style="margin-right:4px"></i> Full Address</div>
+                    <div class="info-item-value">
+                        {{ viewed_user.get_full_address|default:"No address provided" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card fade-in">
+            <div class="card-header" style="margin-bottom:12px">
+                <div class="card-title">Login History</div>
+            </div>
+            {% for log in login_history %}
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+                <div style="width:8px;height:8px;border-radius:50%;background:{% if log.was_successful %}var(--success){% else %}var(--danger){% endif %}"></div>
+                <div style="flex:1">
+                    <div style="font-size:.8rem;font-weight:500">{{ log.login_time|date:"d M Y, H:i" }}</div>
+                    <div class="text-muted" style="font-size:.72rem">{{ log.ip_address|default:"Unknown IP" }}</div>
+                </div>
+                <span class="badge {% if log.was_successful %}badge-active{% else %}badge-inactive{% endif %}" style="font-size:.68rem">
+                    {% if log.was_successful %}Success{% else %}Failed{% endif %}
+                </span>
+            </div>
+            {% empty %}
+            <p class="text-muted" style="font-size:.83rem">No login history available</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

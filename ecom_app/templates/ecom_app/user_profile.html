@@ -1,0 +1,120 @@
+{% extends 'ecom_app/base.html' %}
+{% block title %}Edit Profile{% endblock %}
+{% block page_title %}Edit Profile{% endblock %}
+{% block nav_profile %}active{% endblock %}
+
+{% block content %}
+<div style="max-width:760px">
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card fade-in">
+        <div class="card-header">
+            <div class="card-title">Profile Information</div>
+            <span class="text-muted" style="font-size:.8rem">@{{ user.username }}</span>
+        </div>
+
+        <!-- Photo -->
+        <div style="display:flex;align-items:center;gap:20px;padding:16px;background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:24px">
+            <div id="photoPreview" style="width:70px;height:70px;border-radius:50%;border:3px solid var(--accent);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--accent);background:var(--accent-glow);flex-shrink:0">
+                {% if user.profile_photo %}
+                    <img src="{{ user.profile_photo.url }}" style="width:100%;height:100%;object-fit:cover" id="photoImg">
+                {% else %}
+                    <span id="photoInitial">{{ user.get_display_name|first|upper }}</span>
+                {% endif %}
+            </div>
+            <div>
+                <div style="font-size:.875rem;font-weight:600;margin-bottom:4px">Profile Photo</div>
+                <div class="text-muted" style="font-size:.78rem;margin-bottom:10px">JPG, PNG, max 5MB</div>
+                <label for="{{ form.profile_photo.id_for_label }}" style="display:inline-flex;align-items:center;gap:6px;background:var(--accent-glow);border:1px solid rgba(249,115,22,0.25);color:var(--accent);padding:6px 14px;border-radius:7px;font-size:.8rem;font-weight:600;cursor:pointer">
+                    <i class="fas fa-camera"></i> Change Photo
+                </label>
+                {{ form.profile_photo }}
+            </div>
+        </div>
+
+        <!-- Fields -->
+        <div class="section-divider">
+            <div class="section-divider-text">Personal Info</div>
+            <div class="section-divider-line"></div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}<div class="field-error">{{ form.full_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}<div class="field-error">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                {{ form.phone_number }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date of Birth</label>
+                {{ form.date_of_birth }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Gender</label>
+                {{ form.gender }}
+            </div>
+        </div>
+
+        <div class="section-divider">
+            <div class="section-divider-text">Address</div>
+            <div class="section-divider-line"></div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Street Address</label>
+            {{ form.address_line1 }}
+        </div>
+        <div class="form-group">
+            <label class="form-label">Address Line 2</label>
+            {{ form.address_line2 }}
+        </div>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label class="form-label">City</label>
+                {{ form.city }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">State</label>
+                {{ form.state }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">PIN Code</label>
+                {{ form.pincode }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Country</label>
+            {{ form.country }}
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:8px;padding-top:20px;border-top:1px solid var(--border)">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <a href="{% url 'user_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </div>
+</form>
+</div>
+
+<script>
+document.getElementById('{{ form.profile_photo.id_for_label }}').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+        const p = document.getElementById('photoPreview');
+        p.innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+    };
+    reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}
